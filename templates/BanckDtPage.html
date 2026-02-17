@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Expense History</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+
+    <style>
+        :root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #cfc0bc33;
+--accent-secondary: #c6bcac33;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    background: linear-gradient(135deg, var(--background), #EFF3FE);
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    color: var(--text-primary);
+}
+
+/* Sidebar Styling - Fixed Gradient */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 90px; /* Slightly increased base width */
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    color: var(--text-light);
+    overflow: hidden;
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+}
+
+.sidebar:hover {
+    width: 290px; /* Increased expanded width for better spacing */
+}
+
+.logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 2.5rem;
+    padding-left: 0.5rem;
+}
+
+.logo img {
+    height: 34px;
+    transition: transform 0.3s ease;
+}
+
+.logo:hover img {
+    transform: scale(1.08);
+}
+
+.menu {
+    height: calc(100% - 140px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+.menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.menu::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.menu li {
+    padding: 0.9rem 1.2rem;
+    margin: 12px 0;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+}
+
+.menu li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    border-radius: var(--border-radius);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.menu li:hover::before,
+.menu li.active::before {
+    width: 100%;
+    opacity: 1;
+}
+
+.menu li:hover,
+.menu li.active {
+    transform: translateX(5px);
+}
+
+.menu a {
+    color: var(--text-light);
+    font-size: 15px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.menu a i {
+    font-size: 1.4rem;
+    min-width: 26px;
+    display: flex;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.menu li:hover a i,
+.menu li.active a i {
+    transform: scale(1.15);
+}
+
+.menu a span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.logout {
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1.2rem;
+}
+
+/* Main Content Styling */
+.main--content {
+    flex: 1;
+    margin-left: 90px; /* Match the sidebar width */
+    padding: 2.2rem;
+    position: relative;
+    overflow-y: auto;
+    height: 100vh;
+    background: linear-gradient(145deg, var(--background), #EFF3FE);
+    transition: var(--transition);
+}
+
+/* Header Styling */
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.3rem 2rem;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2.5rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.header--wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+
+.header--wrapper:hover {
+    box-shadow: 0 14px 36px rgba(26, 28, 53, 0.12);
+    transform: translateY(-3px);
+}
+
+.header--title {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.header--title img {
+    height: 45px;
+    transition: transform 0.3s ease;
+}
+
+.header--title img:hover {
+    transform: scale(1.1);
+}
+
+.header--title h2 {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 1.6rem;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    color: var(--text-primary);
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    background: rgba(246, 248, 253, 0.6);
+}
+
+.user--info:hover {
+    background: rgba(246, 248, 253, 0.9);
+}
+
+.user--info img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-light);
+    padding: 2px;
+    box-shadow: 0 3px 8px rgba(8, 17, 146, 0.12);
+}
+
+.user--info .txt {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Page Title */
+.page--title {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: var(--text-light);
+    padding: 1.7rem 2.2rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2.8rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+}
+
+.page--title::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+}
+
+/* Table Styling */
+.table-container {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    overflow: auto;
+    transition: var(--transition);
+    position: relative;
+}
+
+.table-container:hover {
+    box-shadow: 0 14px 36px rgba(26, 28, 53, 0.12);
+    transform: translateY(-3px);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th, td {
+    padding: 1.3rem 1.6rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(91, 95, 123, 0.1);
+}
+
+th {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: var(--text-light);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    letter-spacing: 0.6px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+th:first-child {
+    border-top-left-radius: var(--border-radius);
+}
+
+th:last-child {
+    border-top-right-radius: var(--border-radius);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr {
+    transition: var(--transition);
+}
+
+tbody tr:hover {
+    background-color: rgba(8, 17, 146, 0.04);
+    transform: translateY(-2px);
+}
+
+td .status {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+td .status.success {
+    background-color: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+}
+
+td .status.warning {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--warning);
+}
+
+td .status.danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+}
+
+/* Action Buttons */
+.action-btn {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    background: var(--background);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: var(--transition);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.action-btn:hover {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: var(--text-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(8, 17, 146, 0.15);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+    .main--content {
+        padding: 1.8rem;
+    }
+    
+    th, td {
+        padding: 1.1rem 1.3rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        padding: 1.2rem 0;
+    }
+    
+    .sidebar:hover {
+        width: 270px;
+        padding: 1.5rem 1rem;
+    }
+    
+    .main--content {
+        margin-left: 0;
+    }
+    
+    .header--title h2 {
+        font-size: 1.3rem;
+    }
+    
+    .table-container {
+        padding: 1.5rem;
+    }
+    
+    .page--title {
+        padding: 1.3rem;
+        font-size: 1.4rem;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primary), var(--primary-light));
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* Animation & Transition Effects */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Card Hover Effects */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.8rem;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.8rem;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 38px rgba(26, 28, 53, 0.12);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: var(--transition);
+}
+
+.card:hover::before {
+    transform: scaleX(1);
+}
+
+/* Glass Morphism Effect for Special Cards */
+.glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(8, 17, 146, 0.1);
+}
+
+/* Loading Animation */
+.loading-shimmer {
+    background: linear-gradient(90deg, var(--background) 25%, #EFF3FE 50%, var(--background) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--border-radius);
+    height: 20px;
+    margin: 10px 0;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <!-- You can add a compact logo here -->
+            <i class='bx bx-line-chart' style="font-size: 2rem;"></i>
+        </div>
+
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-dashboard'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-bank'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-credit-card'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+               <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add Branch</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                     <i class='bx bx-line-chart'></i>
+                     <span>Detail Report</span>
+                 </a>
+            </li>
+        </li> <li>
+            <a href="{% url 'financialyear_approval_page' %}">
+                <i class='bx bx-calendar-check'></i>  
+            <span>Financial Year Approval</span>
+            </a>
+        </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bx-log-out'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="main--content">
+        <div class="header--wrapper fade-in">
+            <div class="header--title">
+                <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Logo">
+                <h2>Petty Cash Management System</h2>
+            </div>
+            <div class="user--info">
+                <i class='bx bx-user-circle' style="font-size: 1.5rem; color: var(--primary);"></i>
+                <p class="txt">Welcome, {{ user.username }}</p>
+            </div>
+        </div>
+        
+        <div class="page--title fade-in">
+            Branch User Account Details
+        </div>
+        
+        {% if user.is_staff %}
+        <div class="table-container fade-in" id="bankAccountTableContainer">
+            <div class="loading-shimmer"></div>
+            <div class="loading-shimmer"></div>
+            <div class="loading-shimmer"></div>
+            <div class="loading-shimmer"></div>
+            <div class="loading-shimmer"></div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning fade-in" role="alert">
+            <i class='bx bx-error-circle'></i> You are not authorized to view this page.
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Fetch bank account details
+            $.ajax({
+                type: 'GET',
+                url: '/bank-account-details/',
+                dataType: 'json',
+                success: function (response) {
+                    if ('error' in response) {
+                        $('#bankAccountTableContainer').html(
+                            `<div class="alert alert-danger" role="alert">
+                                <i class='bx bx-error-circle'></i> ${response.error}
+                            </div>`
+                        );
+                    } else {
+                        var tableHtml = '<div class="table-responsive">' +
+                            '<table id="accountDt" class="table">' +
+                            '<thead>' +
+                            '<tr>' +
+                            '<th style="color: white !important;">Employee Code</th>' +
+'<th style="color: white !important;">Mobile Number</th>' +
+'<th style="color: white !important;">Account Number</th>' +
+'<th style="color: white !important;">IFSC Code</th>' +
+'<th style="color: white !important;">Bank Name</th>' +
+'<th style="color: white !important;">Bank Branch</th>' +
+'<th style="color: white !important;">Added Date</th>' +
+'<th style="color: white !important;">Added By</th>' +
+'<th style="color: white !important;">Branch Name</th>' +
+'<th style="color: white !important;">Branch Code</th>';
+                            '</tr>' +
+                            '</thead>' +
+                            '<tbody>';
+
+                        $.each(response.bank_accounts, function (index, account) {
+                            tableHtml += '<tr>' +
+                                '<td><strong>' + account.emp_code + '</strong></td>' +
+                                '<td>' + account.mobile_number + '</td>' +
+                                '<td>' + account.account_number + '</td>' +
+                                '<td>' + account.ifsc_code + '</td>' +
+                                '<td>' + account.bank_name + '</td>' +
+                                '<td>' + account.bank_branch + '</td>' +
+                                '<td>' + account.added_date + '</td>' +
+                                '<td>' + account.added_person_name + '</td>' +
+                                '<td>' + account.branch_name + '</td>' +
+                                '<td>' + account.branch_code + '</td>' +
+                                '</tr>';
+                        });
+
+                        tableHtml += '</tbody></table></div>';
+                        
+                        // Use setTimeout to show loading animation for a moment
+                        setTimeout(function() {
+                            $('#bankAccountTableContainer').html(tableHtml);
+                        }, 800);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr.responseText);
+                    $('#bankAccountTableContainer').html(
+                        `<div class="alert alert-danger" role="alert">
+                            <i class='bx bx-error-circle'></i> Failed to load data. Please try again later.
+                        </div>`
+                    );
+                }
+            });
+            
+            // Handle sidebar toggle for mobile
+            $('.sidebar').hover(
+                function() {
+                    if (window.innerWidth <= 768) {
+                        $('.main--content').css('margin-left', '260px');
+                    }
+                },
+                function() {
+                    if (window.innerWidth <= 768) {
+                        $('.main--content').css('margin-left', '0');
+                    }
+                }
+            );
+            
+            // Responsive adjustments
+            $(window).resize(function() {
+                if (window.innerWidth <= 768) {
+                    $('.main--content').css('margin-left', '0');
+                } else {
+                    $('.main--content').css('margin-left', '80px');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

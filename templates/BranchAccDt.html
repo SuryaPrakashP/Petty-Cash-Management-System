@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Expenses Page</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <style>
+        :root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #FF7E5F;
+    --accent-secondary: #FEBF63;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    display: flex;
+    background: var(--background);
+    background-image: linear-gradient(to bottom right, rgba(8, 17, 146, 0.05), rgba(93, 0, 30, 0.05));
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--text-primary);
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 90px; /* Slightly increased base width */
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    color: var(--text-light);
+    overflow: visible; /* Changed from hidden to visible */
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    display: flex;
+    flex-direction: column; /* Ensure proper vertical layout */
+}
+.sidebar:hover {
+    width: 290px; /* Increased expanded width for better spacing */
+}
+.logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 2rem; /* Slightly reduced */
+    padding-left: 0.5rem;
+}
+.logo img {
+    height: 34px;
+    transition: transform 0.3s ease;
+}
+.logo:hover img {
+    transform: scale(1.08);
+}
+.menu {
+    flex: 1; /* Take available space */
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Align items to top */
+    overflow: visible; /* No scroll */
+}
+/* Removed scrollbar styling as it's no longer needed */
+
+.menu li {
+    padding: 0.8rem 1rem; /* Slightly reduced padding */
+    margin: 8px 0; /* Reduced margins */
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+}
+.menu li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    border-radius: var(--border-radius);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: -1;
+}
+.menu li:hover::before,
+.menu li.active::before {
+    width: 100%;
+    opacity: 1;
+}
+.menu li:hover,
+.menu li.active {
+    transform: translateX(5px);
+}
+.menu a {
+    color: var(--text-light);
+    font-size: 14px; /* Slightly reduced */
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+.menu a i {
+    font-size: 1.3rem; /* Slightly reduced */
+    min-width: 24px; /* Slightly reduced */
+    display: flex;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+.menu li:hover a i,
+.menu li.active a i {
+    transform: scale(1.15);
+}
+.menu a span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.logout {
+    margin-top: 1rem; /* Changed from auto to fixed value */
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1rem;
+}
+/* Main Content Styling */
+.main--content {
+    flex: 1;
+    margin-left: 90px; /* Match the sidebar width */
+    padding: 2.2rem;
+    position: relative;
+    overflow-y: auto;
+    height: 100vh;
+    background: linear-gradient(145deg, var(--background), #EFF3FE);
+    transition: var(--transition);
+}
+
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    padding: 1.25rem 1.75rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2.5rem;
+    border-left: 4px solid var(--primary);
+}
+
+.header--title {
+    display: flex;
+    align-items: center;
+}
+
+.header--title img {
+    height: 40px;
+    margin-right: 1rem;
+}
+
+.header--title h2 {
+    font-size: 1.4rem;
+    color: var(--primary);
+    margin: 0;
+    font-weight: 600;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(to right, rgba(93, 0, 30, 0.05), rgba(8, 17, 146, 0.05));
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+}
+
+.user--info p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.user--info i {
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+    color: var(--primary);
+}
+
+/* --- Content Wrapper --- */
+.page-title {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    padding: 1.25rem;
+    border-radius: var(--border-radius);
+    color: white;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-title:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at top right, rgba(255, 126, 95, 0.3), transparent 70%);
+    pointer-events: none;
+}
+
+.page-title h1 {
+    font-size: 1.6rem;
+    margin: 0;
+    position: relative;
+}
+
+.content--wrapper {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 2.5rem;
+    box-shadow: var(--card-shadow);
+    max-width: 900px;
+    margin: 0 auto;
+    border-top: 4px solid var(--accent);
+}
+
+/* --- Form Styling --- */
+label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid rgba(91, 95, 123, 0.2);
+    border-radius: 10px;
+    margin-bottom: 1.2rem;
+    transition: var(--transition);
+    font-size: 0.95rem;
+    background-color: rgba(246, 248, 253, 0.5);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(8, 17, 146, 0.1);
+    outline: none;
+    background-color: white;
+}
+
+button {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 90%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    font-size: 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover {
+    box-shadow: 0 5px 15px rgba(93, 0, 30, 0.2);
+    transform: translateY(-2px);
+}
+
+button:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255, 126, 95, 0.4), transparent);
+    transition: width 0.5s ease;
+    z-index: 1;
+}
+
+button:hover:before {
+    width: 100%;
+}
+
+button span {
+    position: relative;
+    z-index: 2;
+}
+
+/* --- Tables --- */
+.accountDt {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+.accountDt th {
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    color: white;
+    padding: 1.1rem;
+    text-align: left;
+    font-weight: 500;
+}
+
+.accountDt td {
+    padding: 1.1rem;
+    border-bottom: 1px solid rgba(91, 95, 123, 0.1);
+}
+
+.accountDt tr:last-child td {
+    border-bottom: none;
+}
+
+.accountDt tr:hover {
+    background-color: rgba(246, 248, 253, 0.5);
+}
+
+/* --- Notification --- */
+#notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+    transform: translateY(-100px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1100;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+#notification.show {
+    transform: translateY(0);
+}
+
+#notification.success {
+    background: linear-gradient(to right, rgba(52, 211, 153, 0.2), rgba(52, 211, 153, 0.05));
+    color: #065f46;
+    border-left: 4px solid var(--success);
+}
+
+#notification.error {
+    background: linear-gradient(to right, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05));
+    color: #991b1b;
+    border-left: 4px solid var(--danger);
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+    }
+    
+    .sidebar:hover {
+        width: 280px;
+    }
+    
+    .main--content {
+        margin-left: 0;
+        width: 100%;
+        padding: 1.5rem;
+    }
+    
+    .header--title h2 {
+        font-size: 1.2rem;
+    }
+    
+    .content--wrapper {
+        padding: 1.5rem;
+    }
+}
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <!-- Logo text will appear on hover via CSS -->
+        </div>
+
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-dashboard'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bx-history'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bx-history'></i>
+                    <span>Expense History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-account'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-bank'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-bank'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+               <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add Branch</span>
+                </a>
+            </li>
+            
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bx-log-out'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+<div class="main--content">
+    <!-- Header -->
+    <div class="header--wrapper">
+        <div class="header--title">
+            <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Logo">
+            <h2>Petty Cash Management System</h2>
+        </div>
+        <div class="user--info">
+            <p><i class='bx bx-user-circle'></i>Welcome, {{ user.username }}</p>
+        </div>
+    </div>
+
+    <!-- Page Title -->
+    <div class="page-title">
+        <h1>Branch User Account Details</h1>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content--wrapper">
+        {% if user.is_staff %}
+        <!-- Admin view content would go here -->
+        {% else %}
+        <form id="accountDetailsForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="empCode">Employee Code</label>
+                        <input type="text" id="empCode" name="empCode" placeholder="Enter employee code" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="mobileNumber">Mobile Number</label>
+                        <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="Enter mobile number" maxlength="10" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="accountNumber">Account Number</label>
+                        <input type="text" id="accountNumber" name="accountNumber" placeholder="Enter account number" maxlength="20" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="ifscCode">IFSC Code</label>
+                        <input type="text" id="ifscCode" name="ifscCode" placeholder="Enter IFSC code" maxlength="11" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="bankName">Bank Name</label>
+                        <input type="text" id="bankName" name="bankName" placeholder="Enter bank name" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="bankBranch">Bank Branch</label>
+                        <input type="text" id="bankBranch" name="bankBranch" placeholder="Enter bank branch" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="addedPersonName">Added Person Name</label>
+                <input type="text" id="addedPersonName" name="addedPersonName" placeholder="Enter name of person adding details" required>
+            </div>
+
+            <button type="submit">Submit Details</button>
+        </form>
+        {% endif %}
+    </div>
+    <div id="notification"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Form submission
+        $('#accountDetailsForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate form before submission
+            if (!validateForm()) {
+                return false;
+            }
+            
+            // Serialize form data
+            var formData = $(this).serialize();
+            
+            // Show loading state
+            $('button[type="submit"]').prop('disabled', true).html('<i class="bx bx-loader-alt bx-spin"></i> Processing...');
+            
+            // AJAX request
+            $.ajax({
+                type: 'POST',
+                url: '{% url 'save_bank_account' %}',
+                headers: { "X-CSRFToken": "{{ csrf_token }}" },
+                data: formData,
+                success: function(response) {
+                    showNotification('Account details submitted successfully!', 'success');
+                    $('#accountDetailsForm')[0].reset();
+                },
+                error: function(xhr, status, error) {
+                    showNotification('An error occurred. Please try again.', 'error');
+                },
+                complete: function() {
+                    $('button[type="submit"]').prop('disabled', false).html('Submit Details');
+                }
+            });
+        });
+        
+        // Form validation function
+        function validateForm() {
+            let isValid = true;
+            
+            // Validate Account Number (only numbers and letters)
+            const accountNumber = $('#accountNumber').val();
+            if (!/^[a-zA-Z0-9]+$/.test(accountNumber)) {
+                showNotification('Account Number should contain only letters and numbers', 'error');
+                isValid = false;
+            }
+            
+            // Validate IFSC Code (format: AAAA0000000 - 4 letters followed by 7 numbers)
+            const ifscCode = $('#ifscCode').val();
+            if (!/^[A-Z]{4}[0-9]{7}$/.test(ifscCode)) {
+                showNotification('IFSC Code must be in format: 4 uppercase letters followed by 7 numbers', 'error');
+                isValid = false;
+            }
+            
+            // Validate text-only fields
+            const textOnlyFields = ['bankName', 'bankBranch', 'addedPersonName'];
+            for (const field of textOnlyFields) {
+                const value = $(`#${field}`).val();
+                if (!/^[a-zA-Z\s]+$/.test(value)) {
+                    const fieldLabel = $(`label[for="${field}"]`).text();
+                    showNotification(`${fieldLabel} should contain only letters and spaces`, 'error');
+                    isValid = false;
+                }
+            }
+            
+            return isValid;
+        }
+        
+        // Input field validations
+        $('#mobileNumber').on('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Account Number validation (only alphanumeric)
+        $('#accountNumber').on('input', function() {
+            this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');
+        });
+        
+        // IFSC Code validation (uppercase letters and numbers)
+        $('#ifscCode').on('input', function() {
+            this.value = this.value.replace(/[^A-Z0-9]/g, '').toUpperCase();
+        });
+        
+        // Text-only fields validation (letters and spaces only)
+        $('#bankName, #bankBranch, #addedPersonName').on('input', function() {
+            this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+        });
+        
+        // Enhanced notification system
+        function showNotification(message, type) {
+            var notification = $('#notification');
+            
+            // Clear any existing classes
+            notification.removeClass('success error show');
+            
+            // Add appropriate class and message
+            notification.addClass(type + ' show').text(message);
+            
+            // Auto hide after 3 seconds
+            setTimeout(function() {
+                notification.removeClass('show');
+            }, 3000);
+        }
+        
+        // Smooth hover effects for sidebar
+        $('.sidebar').hover(
+            function() {
+                $('.main--content').css('margin-left', '260px');
+            },
+            function() {
+                $('.main--content').css('margin-left', '78px');
+            }
+        );
+    });
+</script>
+</body>
+</html>

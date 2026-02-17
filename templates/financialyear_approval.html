@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Details - Fiscal Year Budget Approval</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+
+    <style>
+        /* Modern Color Palette */
+        :root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #FF7E5F;
+    --accent-secondary: #FEBF63;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+/* Base Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-primary);
+}
+
+body {
+    display: flex;
+    background-color: var(--background);
+    background-image: linear-gradient(135deg, var(--background) 0%, #E2E8F9 100%);
+    margin: 0;
+    overflow-x: hidden;
+    font-size: 14px;
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+/* Sidebar Enhancement */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 80px; /* Slightly increased initial width */
+    height: 100vh;
+    padding: 1.5rem 0.9rem;
+    color: var(--text-light);
+    overflow: hidden;
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar:hover {
+    width: 280px; /* Increased expanded width */
+}
+
+.logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+}
+
+.menu {
+    height: calc(100% - 140px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+}
+
+.menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.menu::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.menu li {
+    margin: 10px 0;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.menu li a {
+    color: var(--text-light);
+    font-size: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    border-radius: var(--border-radius);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: var(--transition);
+    position: relative;
+}
+
+.menu li a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-secondary) 100%);
+    opacity: 0;
+    transition: var(--transition);
+    border-radius: var(--border-radius);
+    z-index: -1;
+}
+
+.menu li:hover a::before {
+    width: 100%;
+    opacity: 0.15;
+}
+
+.menu li.active a {
+    background: rgba(255, 255, 255, 0.1);
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.menu li.active a::before {
+    width: 5px;
+    opacity: 1;
+    border-radius: 0;
+}
+
+.menu a i {
+    font-size: 1.3rem;
+    min-width: 26px;
+    margin-right: 16px;
+    transition: var(--transition);
+}
+
+/* Main Content Enhancement */
+.main--content {
+    flex: 1;
+    margin-left: 80px; /* Match sidebar width */
+    padding: 2rem;
+    position: relative;
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.header--wrapper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent-secondary));
+}
+
+.header--logo {
+    display: flex;
+    align-items: center;
+}
+
+.header--title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-left: 1.5rem;
+    background: linear-gradient(to right, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* Card Styling */
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    overflow: hidden;
+    background: var(--card-bg);
+    margin-bottom: 1.5rem;
+}
+
+.card:hover {
+    box-shadow: 0 15px 35px rgba(26, 28, 53, 0.1);
+    transform: translateY(-3px);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    border-bottom: none;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+    top: -75px;
+    right: -75px;
+    border-radius: 50%;
+}
+
+.card-header h4 {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: var(--text-light);
+}
+
+.card-body {
+    padding: 1.75rem;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    border: 1px solid rgba(91, 95, 123, 0.15);
+    border-radius: var(--border-radius);
+    padding: 0.75rem 1rem;
+    transition: var(--transition);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+    color: var(--text-primary);
+    background-color: var(--card-bg);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(93, 0, 30, 0.1);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-secondary);
+    display: block;
+    font-size: 0.9rem;
+}
+
+/* Table Enhancement */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.table thead th {
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    color: var(--text-light);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 1.25rem 1rem;
+    vertical-align: middle;
+    border: none;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(91, 95, 123, 0.03);
+}
+
+.table tbody td {
+    padding: 1.25rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(91, 95, 123, 0.1);
+    color: var(--text-primary);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Badge Styling */
+.badge {
+    font-weight: 500;
+    padding: 0.5rem 0.875rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.badge-success {
+    background-color: rgba(52, 211, 153, 0.15);
+    color: var(--success);
+}
+
+.badge-warning {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--warning);
+}
+
+.badge-secondary {
+    background-color: rgba(91, 95, 123, 0.15);
+    color: var(--text-secondary);
+}
+
+/* Button Styling */
+.btn {
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    border: none;
+    transition: var(--transition);
+    letter-spacing: 0.25px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    z-index: -1;
+    transform: translateY(100%);
+    transition: var(--transition);
+}
+
+.btn:hover::before {
+    transform: translateY(0);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(26, 28, 53, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.btn-success {
+    background: linear-gradient(to right, var(--success), #10B981);
+    color: white;
+}
+
+.btn-secondary {
+    background: linear-gradient(to right, var(--secondary), #2D3252);
+    color: white;
+}
+
+/* Alert Styling */
+.alert {
+    border-radius: var(--border-radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: none;
+    box-shadow: var(--card-shadow);
+    position: relative;
+}
+
+.alert-success {
+    background-color: rgba(52, 211, 153, 0.1);
+    color: var(--success);
+    border-left: 4px solid var(--success);
+}
+
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+    border-left: 4px solid var(--danger);
+}
+
+/* Specific Page Styling */
+.approval-header {
+    margin-bottom: 2rem;
+}
+
+.approval-header h5 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+    background: linear-gradient(to right, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.text-muted {
+    color: var(--text-secondary);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .card-body {
+        padding: 1.25rem;
+    }
+    
+    .table thead th, 
+    .table tbody td {
+        padding: 1rem 0.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .main--content {
+        margin-left: 0;
+        padding: 1.25rem;
+    }
+    
+    .sidebar {
+        transform: translateX(-100%);
+        width: 250px;
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .header--wrapper {
+        padding: 1rem;
+    }
+    
+    .header--title {
+        font-size: 1.1rem;
+        margin-left: 0.75rem;
+    }
+    
+    .card-header {
+        padding: 1.25rem;
+    }
+}
+
+/* Animation for Badges */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.badge-warning {
+    animation: pulse 2s infinite;
+}
+
+/* Improved Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+/* Approval Date Styling */
+#global_approval_date {
+    max-width: 200px;
+}
+
+/* Table Money Values */
+td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5) {
+    text-align: right;
+    font-family: var(--font-primary);
+    font-weight: 500;
+}
+
+/* Empty State */
+.table tbody tr td.text-center {
+    padding: 3rem 2rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Mobile Menu Toggle */
+.menu-toggle {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 999;
+    background: var(--primary);
+    color: var(--text-light);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(91, 95, 123, 0.05);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(91, 95, 123, 0.2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(91, 95, 123, 0.3);
+}
+    </style>
+</head>
+
+<body>
+    <div id="notification" style="display: none;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <!-- Logo can be placed here -->
+        </div>
+
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-home'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            {% endif %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% endif %}
+            {% if user.is_staff %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add branch</span>
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                    <i class='bx bx-line-chart-down'></i>
+                    <span>Detail Report</span>
+                </a>
+            </li>
+        </li> <li>
+            <a href="{% url 'financialyear_approval_page' %}">
+                <i class='bx bx-calendar-check'></i>  
+            <span>Financial Year Approval</span>
+            </a>
+        </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bxs-user-x'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main--content">
+        <!-- Header -->
+        <div class="header--wrapper">
+            <div class="header--logo">
+                <div class="header--title">Branch Finance Management System</div>
+            </div>
+            <div class="user--info">
+                <span>Welcome, {{ user.username }}</span>
+            </div>
+        </div>
+        <div class="container-fluid mt-4">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Fiscal Year Budget Approval</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <h5>Carry Forward Budgets from {{ prev_financial_year }} to {{ current_financial_year }}</h5>
+                                <p class="text-muted">Approve branches individually to carry forward remaining budgets from the previous fiscal year.</p>
+                                <div class="alert alert-info">
+                                    <i class="bx bx-info-circle me-2"></i> 
+                                    When a new fiscal year begins, branches with remaining budget from the previous year will be shown here.
+                                    Approving a branch will carry forward their remaining budget to the current fiscal year.
+                                </div>
+                            </div>
+        
+                            <!-- Alert messages with proper close button functionality -->
+                            {% if messages %}
+                                <div id="message-container">
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="form-group">
+                                <label for="global_approval_date">Approval Date:</label>
+                                <input type="date" class="form-control" id="global_approval_date" value="" required>
+                            </div>
+        
+                            <table class="table table-striped table-hover">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Branch</th>
+                                        <th>Previous FY Allocated (₹)</th>
+                                        <th>Previous FY Utilized (₹)</th>
+                                        <th>Previous FY Remaining (₹)</th>
+                                        <th>Already Carried Forward (₹)</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for branch in branches_data %}
+                                    <tr class="{% if not branch.can_approve %}text-muted{% endif %}">
+                                        <td>{{ branch.username }}</td>
+                                        <td>{{ branch.allocated|floatformat:2 }}</td>
+                                        <td>{{ branch.utilized|floatformat:2 }}</td>
+                                        <td>{{ branch.remaining|floatformat:2 }}</td>
+                                        <td>{{ branch.already_approved|floatformat:2 }}</td>
+                                        <td>
+                                            {% if branch.already_approved > 0 %}
+                                                <span class="badge badge-success">Already Approved</span>
+                                            {% elif branch.remaining <= 0 %}
+                                                <span class="badge badge-secondary">No Balance to Carry Forward</span>
+                                            {% elif branch.has_current_allocations %}
+                                                <span class="badge badge-info">New FY Allocations Exist</span>
+                                            {% else %}
+                                                <span class="badge badge-warning">Pending Approval</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if branch.can_approve %}
+                                                <form method="post" class="approve-single-form">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="selected_branch" value="{{ branch.username }}">
+                                                    <input type="hidden" class="branch-approval-date" name="approval_date" value="">
+                                                    <button type="submit" class="btn btn-sm btn-success approve-single-btn">Approve</button>
+                                                </form>
+                                            {% else %}
+                                                <button class="btn btn-sm btn-secondary" disabled>Approve</button>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center">No branches found with previous fiscal year data.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+        
+                            <div class="form-actions mt-4">
+                                <a href="{% url 'dash_view' %}" class="btn btn-secondary">Back to Dashboard</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Set default approval date to today
+                const today = new Date();
+                const formattedDate = today.toISOString().substr(0, 10);
+                document.getElementById('global_approval_date').value = formattedDate;
+                
+                // Update all hidden approval date fields when the global date changes
+                document.getElementById('global_approval_date').addEventListener('change', function() {
+                    const approvalDateFields = document.querySelectorAll('.branch-approval-date');
+                    approvalDateFields.forEach(field => {
+                        field.value = this.value;
+                    });
+                });
+                
+                // Initialize all approval date fields
+                const approvalDateFields = document.querySelectorAll('.branch-approval-date');
+                approvalDateFields.forEach(field => {
+                    field.value = formattedDate;
+                });
+                
+                // Form validation before submission
+                const approveForms = document.querySelectorAll('.approve-single-form');
+                approveForms.forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        const dateField = this.querySelector('.branch-approval-date');
+                        if (!dateField.value) {
+                            e.preventDefault();
+                            alert('Please set an approval date first.');
+                        }
+                    });
+                });
+            });
+        </script>
+</body>
+</html>

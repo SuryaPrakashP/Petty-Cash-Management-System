@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <title>Expense History</title>
+    {% load static %}
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            display: flex;
+            background-color: #E3E2DF;
+            margin: 0;
+            overflow: auto;
+        }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 110px;
+            height: 100vh;
+            padding: 0 1.7rem;
+            color: rgb(255, 255, 255);
+            overflow: hidden;
+            transition: all 0.5s linear;
+            background: #5D001E;
+            /* Updated color */
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.7);
+            z-index: 1;
+        }
+
+        .sidebar:hover {
+            width: 290px;
+            transition: 0.5s;
+        }
+
+        .logo {
+            height: 80px;
+            padding: 16px;
+        }
+
+        .menu {
+            height: 88%;
+            position: relative;
+            list-style: none;
+            padding: 0;
+        }
+
+        .menu li {
+        padding: 1rem;
+        width: 100%;
+        /* Adjusted width */
+        margin: 8px 0;
+        border-radius: 8px;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+        white-space: nowrap;
+        /* Prevent text from wrapping */
+        overflow: hidden;
+        /* Hide overflowing text */
+        text-overflow: ellipsis;
+        /* Add ellipsis for long text */
+    }
+
+    .menu li:hover,
+    .active {
+        background: #65625d;
+        /* Updated color */
+        transform: scale(1.05);
+    }
+
+    .menu a {
+        color: rgb(255, 255, 255);
+        font-size: 14px;
+        text-decoration: none;
+        display: flex;
+        /* Changed to block */
+        gap: 1.5rem;
+        /* Added padding */
+        white-space: nowrap;
+        /* Prevent text from wrapping */
+        overflow: hidden;
+        /* Hide overflowing text */
+        text-overflow: ellipsis;
+        /* Add ellipsis for long text */
+    }
+
+    .menu a span {
+        overflow: hidden;
+        white-space: nowrap;
+        /* Prevent text from wrapping */
+        text-overflow: ellipsis;
+        /* Add ellipsis for long text */
+    }
+
+        .menu a i {
+            font-size: 1.2rem;
+        }
+
+        .main--content {
+            flex: 1;
+            background: #eeeeee;
+            padding: 1rem;
+            position: relative;
+            z-index: 0;
+            overflow-y: scroll;
+        }
+
+        .header--wrapper img {
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            /* border-radius: 50%; */
+            transition: all 0.3s ease-in-out;
+        }
+
+        .header--wrapper img:hover {
+            transform: scale(1.2);
+        }
+
+        .header--wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #eeeeee;
+            /* Updated color */
+            border-radius: 10px;
+            padding: 20px 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .header--title {
+            color: #eeeeee;
+        }
+
+        .user--info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #eeeeee;
+        }
+
+        .expenses-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            /* Slightly transparent white background */
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #ffffff;
+            background: linear-gradient(to right, #5D001E, #65625d);
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 7px;
+            font-size: 25px;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #393e42;
+        }
+
+        th {
+            background-color: #65625d;
+            color: #fff;
+        }
+
+        tr:hover {
+            background-color: #e6e6e6;
+        }
+
+        tr:nth-child {
+            background-color: #e6e6e6;
+            color: #070404;
+        }
+
+        td {
+            border-right: 2px solid #080808;
+        }
+
+        td:last-child {
+            border-right: none;
+            border-radius: 0 8px 8px 0;
+        }
+
+        #save-button1 {
+            font-size: 18px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.7);
+        }
+
+        .button-container {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            /* Make sure the container spans the entire width */
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.5s linear;
+            padding: 20px;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo"></div>
+        <div class="user--info">
+            <div class="search--box"></div>
+        </div>
+
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-home'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+               <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add branch</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                     <i class='bx bx-line-chart-down'></i>
+                     <span>Detail Report</span>
+                 </a>
+            </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bxs-user-x'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="main--content">
+        <div class="header--wrapper">
+            <div class="header--title">
+                <div style="background-color: #eeeeee;border-radius: 20px; display: inline-block;">
+                    <a><img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" style="height: 50px; width: 170px; position: relative; vertical-align: middle;" alt=""></a>
+                </div>
+                <h2 style="display: inline-block;margin-left: 300px; color: #5D001E; vertical-align: middle;text-align: center;">&nbsp;Petty Cash Management System</h2>
+            </div>
+            <div class="user--info">
+                <div class="search--box"></div>
+                <p class="txt" style="color: #5D001E;"><i class='bx bx-user'></i>&nbsp;Welcome, {{ user.username }}!</p>
+            </div>
+        </div>
+        <div
+            style="width: 90%; background:linear-gradient(to right, #5D001E,#65625d)  ; margin-left: 70px; border-radius: 8px; height: fit-content;">
+            <h1 style="padding: 4px 0px 4px 0px; color:#ddd8d8 ;">Branch User Account Details</h1>
+        </div>
+        {% if user.is_staff %}
+        <div id="bankAccountTableContainer"></div>
+        {% else %}
+        <!-- Display a message for unauthorized users -->
+        <p>You are not authorized to view this page.</p>
+        {% endif %}
+    </div>
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                type: 'GET',
+                url: '/bank-account-details/',
+                dataType: 'json',
+                success: function (response) {
+                    if ('error' in response) {
+                        $('#bankAccountTableContainer').text(response.error);
+                    } else {
+                        var tableHtml = '<table id="accountDt">' +
+                            '<thead>' +
+                            '<tr>' +
+                            '<th>Employee Code</th>' +
+                            '<th>Mobile Number</th>' +
+                            '<th>Account Number</th>' +
+                            '<th>IFSC Code</th>' +
+                            '<th>Bank Name</th>' +
+                            '<th>Bank Branch</th>' +
+                            '<th>Added Date</th>' +
+                            '<th>Added Person Name</th>' +
+                            '<th>Branch Name</th>' +
+                            '<th>Branch Code</th>' +
+                            '</tr>' +
+                            '</thead>' +
+                            '<tbody>';
+
+                        $.each(response.bank_accounts, function (index, account) {
+                            tableHtml += '<tr>' +
+                                '<td>' + account.emp_code + '</td>' +
+                                '<td>' + account.mobile_number + '</td>' +
+                                '<td>' + account.account_number + '</td>' +
+                                '<td>' + account.ifsc_code + '</td>' +
+                                '<td>' + account.bank_name + '</td>' +
+                                '<td>' + account.bank_branch + '</td>' +
+                                '<td>' + account.added_date + '</td>' +
+                                '<td>' + account.added_person_name + '</td>' +
+                                '<td>' + account.branch_name + '</td>' +
+                                '<td>' + account.branch_code + '</td>' +
+                                '</tr>';
+                        });
+
+                        tableHtml += '</tbody></table>';
+                        $('#bankAccountTableContainer').html(tableHtml);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr.responseText);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,719 @@
+{% extends "index.html" %}
+{% load static %}
+{% block title %}
+Registration
+{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<style>
+   :root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #FF7E5F;
+    --accent-secondary: #FEBF63;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, var(--background) 0%, #E0E8FF 100%);
+    margin: 0;
+    overflow-x: hidden;
+    display: flex;
+    font-size: 15px;
+    color: var(--text-primary);
+    height: 100vh;
+    position: relative;
+}
+
+/* Improved Sidebar with better alignment and width */
+/* Sidebar Styles */ 
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 90px;  /* Slightly increased from 80px */
+    height: 100vh;
+    padding: 1.2rem 1rem;
+    color: var(--text-light);
+    overflow: hidden;
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.sidebar:hover {
+    width: 260px;  /* Increased from 240px for more space */
+}
+
+.logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem; /* Reduced from 2rem */
+}
+
+.menu {
+    height: calc(100% - 120px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu li {
+    margin: 0.3rem 0; /* Reduced from 0.8rem for tighter spacing */
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+}
+
+.menu li:hover,
+.menu li.active {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.menu li.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--accent);
+    border-radius: 0 4px 4px 0;
+}
+
+.menu a {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 1rem; /* Reduced from 1rem to tighten vertical spacing */
+    border-radius: var(--border-radius);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: var(--transition);
+}
+
+.menu a i {
+    font-size: 1.4rem;
+    min-width: 32px;
+    margin-right: 1rem;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.menu a:hover i {
+    transform: translateX(3px);
+    color: var(--accent);
+}
+
+/* Main Content Styles */
+.main--content {
+    flex: 1;
+    margin-left: 90px;  /* Adjusted to match sidebar width */
+    width: calc(100% - 90px);
+    height: 100vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, var(--background) 0%, #E8EFFF 100%);
+    transition: var(--transition);
+    padding-bottom: 2rem;
+}
+
+.sidebar:hover ~ .main--content {
+    margin-left: 290px; /* Match the expanded sidebar width */
+}
+
+/* Enhanced Header Design */
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.3rem 2.2rem;
+    margin-bottom: 2.2rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(230, 235, 255, 0.9);
+    position: relative;
+    overflow: hidden;
+}
+
+.header--wrapper::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(93, 0, 30, 0.03), rgba(26, 28, 53, 0.03));
+    z-index: 0;
+}
+
+.header--logo {
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.header--logo img {
+    height: 45px;
+    margin-right: 1.2rem;
+}
+
+.header--title h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    position: relative;
+}
+
+.header--title h2::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 4px;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+    background: rgba(246, 248, 253, 0.8);
+    padding: 0.7rem 1.2rem;
+    border-radius: 50px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.user--info p {
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin: 0;
+}
+
+.user--info i {
+    color: var(--primary);
+    font-size: 1.3rem;
+    background: rgba(93, 0, 30, 0.08);
+    padding: 0.6rem;
+    border-radius: 50%;
+}
+
+/* Branch Registration Styles */
+.branch-registration-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    background: transparent;
+}
+
+.registration-container {
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    border: none;
+    position: relative;
+    transition: var(--transition);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(26, 28, 53, 0.12);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--text-light);
+    padding: 1.8rem;
+    text-align: center;
+    border-bottom: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+    border-radius: 50%;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.card-body {
+    padding: 2.8rem;
+}
+
+.form-group {
+    margin-bottom: 2rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid rgba(91, 95, 123, 0.15);
+    border-radius: var(--border-radius);
+    font-size: 15px;
+    transition: var(--transition);
+    background-color: rgba(246, 248, 253, 0.5);
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(93, 0, 30, 0.1);
+    background-color: var(--card-bg);
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 0.7rem;
+    display: block;
+    font-size: 0.95rem;
+    letter-spacing: 0.02rem;
+}
+
+.messages .alert {
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: var(--border-radius);
+    border: none;
+    display: flex;
+    align-items: center;
+}
+
+.messages .alert-success {
+    background-color: rgba(52, 211, 153, 0.1);
+    color: var(--success);
+    border-left: 4px solid var(--success);
+}
+
+.messages .alert-warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+    border-left: 4px solid var(--warning);
+}
+
+/* Enhanced Buttons */
+.btn {
+    padding: 0.9rem 1.8rem;
+    border-radius: var(--border-radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    letter-spacing: 0.02rem;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: 0.5s;
+    z-index: -1;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--text-light);
+    border: none;
+    box-shadow: 0 5px 15px rgba(93, 0, 30, 0.25);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary) 10%, var(--secondary) 90%);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(93, 0, 30, 0.3);
+}
+
+.btn-outline-dark {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid rgba(91, 95, 123, 0.3);
+    transition: var(--transition);
+}
+
+.btn-outline-dark:hover {
+    background: rgba(26, 28, 53, 0.05);
+    color: var(--secondary);
+    border-color: var(--secondary);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(26, 28, 53, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2.5rem;
+    gap: 15px;
+    align-items: center;
+}
+
+.btn i {
+    font-size: 1.2rem;
+}
+
+.spinner-border {
+    width: 1.2rem;
+    height: 1.2rem;
+    border-width: 0.2rem;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.7s ease-out;
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .sidebar {
+        width: 80px;
+    }
+    
+    .sidebar:hover {
+        width: 280px;
+    }
+    
+    .main--content {
+        margin-left: 80px;
+    }
+    
+    .sidebar:hover ~ .main--content {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        border-radius: 0;
+    }
+    
+    .sidebar:hover {
+        width: 280px;
+    }
+    
+    .main--content {
+        margin-left: 0;
+        padding: 1.2rem;
+    }
+    
+    .sidebar:hover ~ .main--content {
+        margin-left: 0;
+    }
+    
+    .header--wrapper {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .header--title h2 {
+        font-size: 1.3rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .user--info {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo">
+        <!-- Removed image from sidebar as requested -->
+    </div>
+    <ul class="menu">
+        <li class="active">
+            <a href="{% url 'dash_view' %}">
+                <i class='bx bxs-dashboard'></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li>
+            {% if user.is_staff %}
+            <a href="{% url 'entry_page' %}">
+                <i class='bx bx-money-withdraw'></i>
+                <span>Amount Allocation</span>
+            </a>
+            {% else %}
+            <a href="{% url 'entry_page' %}">
+                <i class='bx bx-money-withdraw'></i>
+                <span>Expenses Entry</span>
+            </a>
+            {% endif %}
+        </li>
+        <li>
+            {% if user.is_staff %}
+            <a href="{% url 'admin_history' %}">
+                <i class='bx bxs-wallet-alt'></i>
+                <span>History</span>
+            </a>
+            {% else %}
+            <a href="{% url 'history' %}">
+                <i class='bx bxs-wallet-alt'></i>
+                <span>History</span>
+            </a>
+            {% endif %}
+        </li>
+        {% if user.is_staff %}
+        <li>
+            <a href="{% url 'branch_view' %}">
+                <i class='bx bxs-user-voice'></i>
+                <span>Branch Users</span>
+            </a>
+        </li>
+        {% endif %}
+        {% if user.is_staff %}
+        <li>
+            <a href="{% url 'BranchAccDt' %}">
+                <i class='bx bxs-wallet-alt'></i>
+                <span>Branch Account Details</span>
+            </a>
+        </li>
+        {% else %}
+        <li>
+            <a href="{% url 'AddAccDt' %}">
+                <i class='bx bxs-wallet-alt'></i>
+                <span>Add Account Details</span>
+            </a>
+        </li>
+        {% endif %}
+        {% if user.is_staff %}
+        <li>
+            <a href="{% url 'register' %}">
+                <i class='bx bxs-user-plus'></i>
+                <span>Add Branch</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'DetailReport' %}">
+                <i class='bx bx-line-chart-down'></i>
+                <span>Detail Report</span>
+            </a>
+        </li>
+        {% endif %}
+        <li class="logout">
+            <a href="{% url 'logout' %}">
+                <i class='bx bxs-user-x'></i>
+                <span>Sign Out</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main--content">
+    <!-- Header -->
+    <div class="header--wrapper">
+        <div class="header--logo">
+            <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Logo">
+            <div class="header--title">
+                <h2>Petty Cash Management System</h2>
+            </div>
+        </div>
+        <div class="user--info">
+            <p><i class='bx bx-user-circle'></i> Welcome, {{ user.username }}</p>
+        </div>
+    </div>
+    
+
+    <div class="registration-container">
+        <div class="card">
+            <div class="card-header">
+                <h2>New Branch Registration</h2>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+    
+                <form id="branchRegistrationForm" method="POST" autocomplete="off" action="">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="registerBtn">
+                            <i class='bx bx-user-plus'></i> Register
+                        </button>
+                        <button type="button" onclick="dashView()" class="btn btn-outline-dark">
+                            <i class='bx bx-arrow-back'></i> Back
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('branchRegistrationForm');
+    const registerBtn = document.getElementById('registerBtn');
+
+    form.addEventListener('submit', function(event) {
+        // Prevent multiple submissions
+        registerBtn.disabled = true;
+        registerBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Registering...';
+        
+        // Optional: Add form validation
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            registerBtn.disabled = false;
+            registerBtn.innerHTML = '<i class="bx bx-user-plus"></i> Register';
+            form.classList.add('was-validated');
+        }
+
+        // Auto-remove success/warning messages after 5 seconds
+        setTimeout(function() {
+            const messages = document.querySelectorAll('.messages .alert');
+            messages.forEach(msg => msg.remove());
+        }, 5000);
+    });
+
+    // Remove messages when clicking close or after 5 seconds
+    const messages = document.querySelectorAll('.messages .alert');
+    messages.forEach(msg => {
+        setTimeout(() => {
+            msg.classList.add('fade-out');
+            setTimeout(() => msg.remove(), 500);
+        }, 5000);
+    });
+});
+
+function resetForm() {
+    const form = document.getElementById('branchRegistrationForm');
+    form.reset(); // Reset all form fields
+    
+    // Optional: Clear any validation states
+    form.classList.remove('was-validated');
+    
+    // Focus on the first input field
+    const firstInput = form.querySelector('input');
+    if (firstInput) firstInput.focus();
+}
+
+function dashView() {
+    window.location.href = "{% url 'dash_view' %}";
+}
+
+    // Add focus animations to form fields
+    document.querySelectorAll('.form-control').forEach(field => {
+        field.addEventListener('focus', () => {
+            field.style.borderColor = '#5D001E';
+            field.style.boxShadow = '0 0 0 3px rgba(93, 0, 30, 0.1)';
+        });
+        
+        field.addEventListener('blur', () => {
+            field.style.borderColor = '#ddd';
+            field.style.boxShadow = 'none';
+        });
+    });
+</script>
+<style>
+    .fade-out {
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+    }
+    
+    .spinner-border {
+        width: 1rem;
+        height: 1rem;
+        margin-right: 5px;
+    }
+    </style>
+{% endblock %}

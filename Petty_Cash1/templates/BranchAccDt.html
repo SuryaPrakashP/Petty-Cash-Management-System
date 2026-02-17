@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Branch Account Details</title>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.25s ease;
+        }
+
+        :root {
+            --primary: #5D001E;
+            --primary-light: #8A0030;
+            --secondary: #65625d;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --light-text: #f8f9fa;
+            --accent: #3C6E71;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --hover-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            display: flex;
+            background-color: var(--light-bg);
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--dark-text);
+        }
+
+        /* Sidebar styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 80px;
+            height: 100vh;
+            padding: 0.75rem;
+            color: var(--light-text);
+            overflow: hidden;
+            transition: width 0.3s ease-in-out;
+            background: var(--primary);
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .sidebar:hover {
+            width: 260px;
+        }
+
+        .logo {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .menu {
+            height: calc(100% - 120px);
+            display: flex;
+            flex-direction: column;
+            list-style: none;
+            padding: 0;
+            gap: 0.5rem;
+        }
+
+        .menu li {
+            padding: 0.75rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            margin: 0.25rem 0;
+        }
+
+        .menu li:hover,
+        .menu li.active {
+            background: var(--primary-light);
+            transform: translateX(5px);
+        }
+
+        .menu a {
+            color: var(--light-text);
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            white-space: nowrap;
+        }
+
+        .menu a i {
+            font-size: 1.25rem;
+            min-width: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Main content styles */
+        .main--content {
+            flex: 1;
+            margin-left: 80px;
+            padding: 1.5rem;
+            background: var(--light-bg);
+            min-height: 100vh;
+        }
+
+        .header--wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 16px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .header--title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header--title img {
+            height: 40px;
+            transition: transform 0.3s ease;
+        }
+
+        .header--title img:hover {
+            transform: scale(1.05);
+        }
+
+        .user--info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            color: var(--dark-text);
+        }
+
+        .page-title {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: var(--light-text);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        /* Form styles */
+        .content--wrapper {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .content--wrapper:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-text);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(93, 0, 30, 0.1);
+            outline: none;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(93, 0, 30, 0.2);
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: var(--card-shadow);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: rgba(93, 0, 30, 0.03);
+        }
+
+        /* Notification style */
+        #notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            max-width: 400px;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        #notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .main--content {
+                padding: 1rem;
+            }
+            
+            .header--title h2 {
+                font-size: 1.25rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            
+            .sidebar:hover {
+                width: 240px;
+            }
+            
+            .main--content {
+                margin-left: 60px;
+            }
+            
+            .content--wrapper {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class='bx bx-wallet-alt' style="font-size: 1.75rem;"></i>
+        </div>
+
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-home'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add Branch</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                    <i class='bx bx-line-chart-down'></i>
+                    <span>Detail Report</span>
+                </a>
+            </li> <li>
+                <a href="{% url 'financialyear_approval_page' %}">
+                    <i class='bx bx-calendar-check'></i>  
+                <span>Financial Year Approval</span>
+                </a>
+            </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bxs-log-out'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main--content">
+        <div class="header--wrapper">
+            <div class="header--title">
+                <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Varasakthi Logo">
+                <h2>Petty Cash Management System</h2>
+            </div>
+            <div class="user--info">
+                <i class='bx bx-user'></i>
+                <span>Welcome, {{ user.username }}</span>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h1>Branch Account Details</h1>
+        </div>
+
+        <div class="content--wrapper">
+            {% if user.is_staff %}
+            <div id="bankAccountTableContainer" class="table-responsive">
+                <!-- Table will be loaded via AJAX -->
+                <div class="text-center py-4">
+                    <i class='bx bx-loader-alt bx-spin' style="font-size: 2rem; color: var(--primary);"></i>
+                    <p class="mt-3">Loading account details...</p>
+                </div>
+            </div>
+            {% else %}
+            <form id="accountDetailsForm" class="row g-3">
+                {% csrf_token %}
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="empCode">Employee Code</label>
+                        <input type="text" id="empCode" name="empCode" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="mobileNumber">Mobile Number</label>
+                        <input type="text" id="mobileNumber" name="mobileNumber" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="accountNumber">Account Number</label>
+                        <input type="text" id="accountNumber" name="accountNumber" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="ifcCode">IFSC Code</label>
+                        <input type="text" id="ifcCode" name="ifcCode" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="bankName">Bank Name</label>
+                        <input type="text" id="bankName" name="bankName" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="bankBranch">Bank Branch</label>
+                        <input type="text" id="bankBranch" name="bankBranch" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="addedPersonName">Added Person Name</label>
+                        <input type="text" id="addedPersonName" name="addedPersonName" required class="form-control">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn-submit">
+                        <i class='bx bx-save'></i> Submit Details
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+
+        <div id="notification"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Form submission with validation
+            $('#accountDetailsForm').on('submit', function(e) {
+                e.preventDefault();
+
+                // Simple validation
+                let isValid = true;
+                $(this).find('input[required]').each(function() {
+                    if ($(this).val().trim() === '') {
+                        isValid = false;
+                        $(this).addClass('is-invalid').css('border-color', 'red');
+                    } else {
+                        $(this).removeClass('is-invalid').css('border-color', '');
+                    }
+                });
+
+                if (!isValid) {
+                    showNotification('Please fill in all required fields', false);
+                    return;
+                }
+
+                // Mobile number validation
+                const mobileNumber = $('#mobileNumber').val();
+                if (mobileNumber.length !== 10 || !/^\d+$/.test(mobileNumber)) {
+                    $('#mobileNumber').addClass('is-invalid').css('border-color', 'red');
+                    showNotification('Please enter a valid 10-digit mobile number', false);
+                    return;
+                }
+
+                // IFSC code validation
+                const ifscCode = $('#ifcCode').val();
+                if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode)) {
+                    $('#ifcCode').addClass('is-invalid').css('border-color', 'red');
+                    showNotification('Please enter a valid IFSC code (e.g. SBIN0123456)', false);
+                    return;
+                }
+
+                // Serialize the form data
+                var formData = $(this).serialize();
+                
+                // Show loading state
+                $('button[type="submit"]').html('<i class="bx bx-loader-alt bx-spin"></i> Submitting...').prop('disabled', true);
+
+                // AJAX request to submit the form data
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url "save_bank_account" %}',
+                    data: formData,
+                    success: function(response) {
+                        console.log(response);
+                        showNotification('Account details added successfully', true);
+                        // Reset form
+                        $('#accountDetailsForm')[0].reset();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                        showNotification('Error: Unable to save account details', false);
+                    },
+                    complete: function() {
+                        // Reset button
+                        $('button[type="submit"]').html('<i class="bx bx-save"></i> Submit Details').prop('disabled', false);
+                    }
+                });
+            });
+
+            // For admin view - load bank account details
+            {% if user.is_staff %}
+            loadBankAccountDetails();
+            {% endif %}
+
+            // Input focus effect
+            $('input, select').focus(function() {
+                $(this).parent().find('label').css('color', 'var(--primary)');
+            }).blur(function() {
+                $(this).parent().find('label').css('color', '');
+            });
+        });
+
+        // Function to load bank account details for admin
+        function loadBankAccountDetails() {
+            $.ajax({
+                type: 'GET',
+                url: '/bank-account-details/',
+                dataType: 'json',
+                success: function(response) {
+                    if ('error' in response) {
+                        $('#bankAccountTableContainer').html('<div class="alert alert-warning">' + response.error + '</div>');
+                    } else {
+                        var tableHtml = `
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Employee Code</th>
+                                        <th>Mobile Number</th>
+                                        <th>Account Number</th>
+                                        <th>IFSC Code</th>
+                                        <th>Bank Name</th>
+                                        <th>Bank Branch</th>
+                                        <th>Added Date</th>
+                                        <th>Added By</th>
+                                        <th>Branch</th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+
+                        $.each(response.bank_accounts, function(index, account) {
+                            // Mask account number for privacy
+                            const maskedAccount = account.account_number.substring(0, 4) + 'XXXX' + 
+                                                  account.account_number.substring(account.account_number.length - 4);
+                            
+                            tableHtml += `
+                                <tr>
+                                    <td>${account.emp_code}</td>
+                                    <td>${account.mobile_number}</td>
+                                    <td>${maskedAccount}</td>
+                                    <td>${account.ifsc_code}</td>
+                                    <td>${account.bank_name}</td>
+                                    <td>${account.bank_branch}</td>
+                                    <td>${account.added_date}</td>
+                                    <td>${account.added_person_name}</td>
+                                    <td>${account.branch_name} (${account.branch_code})</td>
+                                </tr>`;
+                        });
+
+                        tableHtml += '</tbody></table>';
+                        
+                        if (response.bank_accounts.length === 0) {
+                            tableHtml = '<div class="alert alert-info">No account details found</div>';
+                        }
+                        
+                        $('#bankAccountTableContainer').html(tableHtml);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
+                    $('#bankAccountTableContainer').html('<div class="alert alert-danger">Failed to load account details</div>');
+                }
+            });
+        }
+
+        // Function to show notification
+        function showNotification(message, isSuccess) {
+            const notificationDiv = document.getElementById('notification');
+            
+            if (notificationDiv) {
+                // Set style based on success/error
+                notificationDiv.style.backgroundColor = isSuccess ? '#d4edda' : '#f8d7da';
+                notificationDiv.style.borderColor = isSuccess ? '#c3e6cb' : '#f5c6cb';
+                notificationDiv.style.color = isSuccess ? '#155724' : '#721c24';
+                notificationDiv.style.boxShadow = 'var(--shadow)';
+                
+                // Set icon and message
+                const icon = isSuccess ? 'bx-check-circle' : 'bx-error-circle';
+                notificationDiv.innerHTML = `<i class='bx ${icon}'></i> ${message}`;
+                
+                // Show notification
+                notificationDiv.classList.add('show');
+                notificationDiv.style.opacity = '1';
+                
+                // Hide after 3 seconds
+                setTimeout(function() {
+                    notificationDiv.style.opacity = '0';
+                    setTimeout(function() {
+                        notificationDiv.classList.remove('show');
+                        notificationDiv.innerHTML = '';
+                    }, 300);
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+
+</html>

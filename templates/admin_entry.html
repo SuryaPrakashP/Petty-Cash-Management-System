@@ -1,0 +1,663 @@
+{% load widget_tweaks %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Entry</title>
+    
+    <!-- External CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    
+    <style>
+        :root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #FF7E5F;
+    --accent-secondary: #FEBF63;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    background: linear-gradient(135deg, var(--background) 0%, #E8EFFF 100%);
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Sidebar Styles */
+/* Sidebar Styles */ 
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 90px;  /* Slightly increased from 80px */
+    height: 100vh;
+    padding: 1.2rem 1rem;
+    color: var(--text-light);
+    overflow: hidden;
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.sidebar:hover {
+    width: 260px;  /* Increased from 240px for more space */
+}
+
+.logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem; /* Reduced from 2rem */
+}
+
+.menu {
+    height: calc(100% - 120px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu li {
+    margin: 0.3rem 0; /* Reduced from 0.8rem for tighter spacing */
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+}
+
+.menu li:hover,
+.menu li.active {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.menu li.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--accent);
+    border-radius: 0 4px 4px 0;
+}
+
+.menu a {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 1rem; /* Reduced from 1rem to tighten vertical spacing */
+    border-radius: var(--border-radius);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: var(--transition);
+}
+
+.menu a i {
+    font-size: 1.4rem;
+    min-width: 32px;
+    margin-right: 1rem;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.menu a:hover i {
+    transform: translateX(3px);
+    color: var(--accent);
+}
+
+/* Main Content Styles */
+.main--content {
+    flex: 1;
+    margin-left: 90px;  /* Adjusted to match sidebar width */
+    width: calc(100% - 90px);
+    height: 100vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, var(--background) 0%, #E8EFFF 100%);
+    transition: var(--transition);
+    padding-bottom: 2rem;
+}
+
+/* Header Styles */
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2.5rem;
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+    margin: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.header--title {
+    display: flex;
+    align-items: center;
+}
+
+.header--title img {
+    height: 42px;
+    transition: var(--transition);
+}
+
+.header--title h2 {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 0 1rem;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text-primary);
+    padding: 0.7rem 1.5rem;
+    background: var(--background);
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 12px rgba(26, 28, 53, 0.04);
+    transition: var(--transition);
+}
+
+.user--info:hover {
+    box-shadow: 0 6px 14px rgba(26, 28, 53, 0.08);
+    transform: translateY(-2px);
+}
+
+input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+.user--info p {
+    margin: 0;
+    font-weight: 500;
+}
+
+.user--info i {
+    color: var(--primary);
+}
+
+/* Form Styles */
+.page-title {
+    background: linear-gradient(120deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--text-light);
+    padding: 1.2rem;
+    border-radius: var(--border-radius);
+    margin: 2rem auto;
+    text-align: center;
+    max-width: 90%;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-title::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+    transform: rotate(30deg);
+}
+
+.page-title h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    position: relative;
+}
+
+form {
+    max-width: 650px;
+    margin: 2rem auto;
+    background-color: var(--card-bg);
+    padding: 2.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+}
+
+form:hover {
+    box-shadow: 0 12px 32px rgba(26, 28, 53, 0.15);
+    transform: translateY(-5px);
+}
+
+label {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.8rem;
+    border: 1px solid rgba(91, 95, 123, 0.15);
+    border-radius: var(--border-radius);
+    box-sizing: border-box;
+    transition: var(--transition);
+    font-size: 0.95rem;
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(93, 0, 30, 0.1);
+    outline: none;
+    transform: translateY(-2px);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+button {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: var(--text-light);
+    padding: 0.9rem 1.8rem;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: 500;
+    min-width: 140px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(93, 0, 30, 0.25);
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: var(--transition);
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(93, 0, 30, 0.35);
+}
+
+button:hover::before {
+    left: 100%;
+    transition: 0.7s;
+}
+
+#back-button {
+    background: linear-gradient(90deg, var(--secondary) 0%, #30325D 100%);
+    box-shadow: 0 4px 12px rgba(26, 28, 53, 0.25);
+}
+
+#back-button:hover {
+    box-shadow: 0 6px 16px rgba(26, 28, 53, 0.35);
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1.2rem 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    z-index: 1000;
+    transform: translateX(150%);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.success {
+    background: linear-gradient(120deg, var(--success) 0%, #10B981 100%);
+    color: white;
+}
+
+.error {
+    background: linear-gradient(120deg, var(--danger) 0%, #DC2626 100%);
+    color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .header--wrapper {
+        padding: 1rem;
+        margin: 0 0.5rem 1rem 0.5rem;
+    }
+    
+    .page-title {
+        margin: 1.5rem auto;
+    }
+    
+    form {
+        padding: 2rem 1.5rem;
+        margin: 1.5rem 1rem;
+    }
+}
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <!-- Logo placeholder, can be replaced with actual logo -->
+            <i class='bx bx-money-withdraw' style="font-size: 2rem;"></i>
+        </div>
+        
+        <ul class="menu">
+            <li class="active">
+                <a href="{% url 'dash_view' %}">
+                    <i class='bx bxs-home'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            {% endif %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% endif %}
+            {% if user.is_staff %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add branch</span>
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                    <i class='bx bx-line-chart-down'></i>
+                    <span>Detail Report</span>
+                </a>
+            </li> <li>
+                <a href="{% url 'financialyear_approval_page' %}">
+                    <i class='bx bx-calendar-check'></i>  
+                <span>Financial Year Approval</span>
+                </a>
+            </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bxs-user-x'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main--content">
+        <!-- Header -->
+        <div class="header--wrapper">
+            <div class="header--title">
+                <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Varasakthi Logo">
+                <h2>Petty Cash Management System</h2>
+            </div>
+            <div class="user--info">
+                <i class='bx bx-user' style="font-size: 1.2rem;"></i>
+                <p>Welcome, {{ user.username }}!</p>
+            </div>
+        </div>
+        
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>Amount Allocation</h1>
+        </div>
+        
+        <!-- Expense Form -->  
+<form id="admin-entry-form" method="post" action="{% url 'admin_entry' %}">  
+    {% csrf_token %}  
+    
+    {% for field in form %}  
+        <div class="form-group">  
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>  
+            {% if field.id_for_label == "id_description" %}  
+                <textarea id="{{ field.id_for_label }}"  
+                          name="{{ field.name }}"  
+                          placeholder="Enter description"  
+                          class="form-control">{{ field.value }}</textarea>  
+            {% elif field.id_for_label == "id_branch" %}  
+                {{ field|add_class:"form-select" }}  
+            {% else %}  
+                {{ field|add_class:"form-control" }}  
+            {% endif %}  
+            {% if field.errors %}  
+                <div class="error-message" style="color:red;">  
+                    {% for error in field.errors %}  
+                        <p>{{ error }}</p>  
+                    {% endfor %}  
+                </div>  
+            {% endif %}  
+        </div>  
+    {% endfor %}  
+    
+    <div class="form-buttons">  
+        <button type="button" id="submit-button" onclick="submitForm()">Submit</button>  
+        <button type="button" id="back-button" onclick="dashView()">Back</button>  
+    </div>  
+</form>
+        
+        <!-- Notification Container -->
+        <div id="notification-container" class="notification"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // CSRF Token
+        const csrfToken = "{{ csrf_token }}";
+        
+        // Form submission
+        function submitForm() {
+            save_expense();
+        }
+        
+        // Navigation functions
+        function dashView() {
+            window.location.href = "{% url 'dash_view' %}";
+        }
+        
+        function logout() {
+            window.location.href = "{% url 'logout' %}";
+        }
+        
+        // Show notification function
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification-container');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Save expense function
+        function save_expense() {
+            console.log('Save Expense button clicked.');
+            
+            const capital = document.getElementById('id_capital').value;
+            const branch = document.getElementById('id_branch').value;
+            const description = document.getElementById('id_description').value;
+            
+            if (!capital || !branch || !description) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+            
+            const formData = new FormData(document.getElementById('admin-entry-form'));
+            
+            // Submit button animation
+            const submitBtn = document.getElementById('submit-button');
+            submitBtn.innerHTML = 'Submitting...';
+            submitBtn.disabled = true;
+            
+            fetch('/save_expense/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                },
+                body: formData,
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Amount Allocated Successfully!', 'success');
+                    setTimeout(() => dashView(), 1500); // Redirect after notification
+                } else {
+                    showNotification(data.errors || data.message || 'An error occurred', 'error');
+                    submitBtn.innerHTML = 'Submit';
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to save. Please try again.', 'error');
+                submitBtn.innerHTML = 'Submit';
+                submitBtn.disabled = false;
+            });
+        }
+        
+        // Add hover effects for form fields
+        document.querySelectorAll('input, select, textarea').forEach(element => {
+            element.addEventListener('focus', () => {
+                element.style.transform = 'translateY(-2px)';
+            });
+            
+            element.addEventListener('blur', () => {
+                element.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

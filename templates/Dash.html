@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Enhanced Root Variables with Modern Gradient Colors */
+:root {
+    --primary: #5D001E;
+    --primary-light: #081192;
+    --secondary: #1A1C35;
+    --accent: #FF7E5F;
+    --accent-secondary: #FEBF63;
+    --background: #F6F8FD;
+    --card-bg: #ffffff;
+    --text-primary: #222638;
+    --text-secondary: #5B5F7B;
+    --text-light: #ffffff;
+    --success: #34D399;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --border-radius: 12px;
+    --shadow: 0 10px 30px rgba(74, 86, 226, 0.08);
+    --card-shadow: 0 8px 24px rgba(26, 28, 53, 0.08);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    background: linear-gradient(135deg, var(--background) 0%, #EAEDFA 100%);
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+/* Improved Sidebar Styles */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 84px; /* Maintain initial width */
+    height: 100vh;
+    padding: 1.2rem 1rem; /* Reduced top padding */
+    color: var(--text-light);
+    overflow: hidden;
+    transition: var(--transition);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    border-radius: 0 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar:hover {
+    width: 280px; /* Keep expanded width */
+}
+
+.logo {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem; /* Reduced margin */
+}
+
+.menu {
+    height: calc(100% - 100px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0rem; /* Minimal gap between menu items */
+    overflow-y: visible; /* No scrolling, show all items */
+}
+
+.menu li {
+    padding: 0.6rem 1rem; /* Reduced padding for more compact appearance */
+    border-radius: 12px;
+    transition: var(--transition);
+    margin: 0; /* Remove margin between items */
+    position: relative;
+    overflow: hidden;
+    min-height: 40px; /* Slightly reduced minimum height */
+    display: flex;
+    align-items: center;
+}
+
+.menu li:hover,
+.menu li.active {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.menu li.active {
+    background: rgba(255, 255, 255, 0.25);
+    border-left: 3px solid var(--accent);
+}
+
+.menu a {
+    color: var(--text-light);
+    font-size: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem; /* Slightly reduced gap */
+    white-space: nowrap;
+    width: 100%; /* Ensure the link takes full width */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.menu a i {
+    font-size: 1.5rem;
+    min-width: 28px;
+    display: flex;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.menu li:hover a i {
+    transform: scale(1.1);
+}
+
+.logout {
+    margin-top: auto;
+}
+
+/* Update main content margin to match sidebar */
+.main--content {
+    flex: 1;
+    margin-left: 84px; /* Match sidebar width */
+    width: calc(100% - 84px);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.8rem;
+    transition: var(--transition);
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--background);
+}
+
+/* Responsive adjustments for sidebar */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        padding: 1.5rem 0;
+    }
+    
+    .sidebar:hover {
+        width: 260px;
+        padding: 1.5rem 1rem;
+    }
+    
+    .menu li {
+        padding: 0.6rem 0.5rem; /* Adjust padding for mobile */
+    }
+    
+    .sidebar:hover .menu li {
+        padding: 0.6rem 1rem; /* Reset padding when hovering */
+    }
+}
+
+
+/* Make the fiscal year card more compact */
+.fiscal-year-card {
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.current-fiscal-year, .previous-fiscal-year {
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+/* Create a two-column layout for fiscal year information */
+.card-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.current-fiscal-year, .previous-fiscal-year {
+    flex: 1;
+    min-width: 280px;
+}
+
+/* Make the Finance Summary more compact */
+.summary-content {
+    padding: 10px;
+    gap: 12px;
+}
+
+.summary-item {
+    padding: 16px;
+    min-width: 160px;
+}
+
+.summary-item h3 {
+    font-size: 0.85rem;
+    margin-bottom: 0.6rem;
+}
+
+.summary-item .value {
+    font-size: 1.6rem;
+}
+
+/* Improve Latest Expenses section */
+.latest-expenses-title {
+    margin: 1.5rem 0 1rem;
+}
+
+.expense-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.expense-card {
+    padding: 16px;
+}
+
+.expense-header {
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.6rem;
+}
+
+.expense-amount {
+    font-size: 1.3rem;
+}
+
+.expense-detail {
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* Add responsive improvements */
+@media (max-width: 768px) {
+    .card-body {
+        flex-direction: column;
+    }
+    
+    .current-fiscal-year, .previous-fiscal-year {
+        width: 100%;
+    }
+    
+    .summary-content {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .summary-item {
+        min-width: auto;
+    }
+}
+
+/* Condensed alert message */
+.alert {
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Make text in budget summary more compact */
+.budget-summary p {
+    margin: 6px 0;
+    padding: 3px 0;
+    font-size: 13px;
+}
+
+.menu {
+    height: calc(100% - 150px);
+    position: relative;
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.menu li {
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    transition: var(--transition);
+    margin: 2px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.menu li:hover,
+.menu li.active {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.menu li.active {
+    background: rgba(255, 255, 255, 0.25);
+    border-left: 3px solid var(--accent);
+}
+
+.menu a {
+    color: var(--text-light);
+    font-size: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.menu a i {
+    font-size: 1.5rem;
+    min-width: 28px;
+    display: flex;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.menu li:hover a i {
+    transform: scale(1.1);
+}
+
+.logout {
+    margin-top: auto;
+}
+
+/* Main Content Styles */
+.main--content {
+    flex: 1;
+    margin-left: 84px; /* Match sidebar width */
+    width: calc(100% - 84px);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.8rem;
+    transition: var(--transition);
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--background);
+}
+
+.main--content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.main--content::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+.main--content::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 6px;
+}
+
+/* Enhanced Header Styles */
+.header--wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 1.2rem 1.8rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease;
+}
+
+.header--wrapper:hover {
+    transform: translateY(-3px);
+}
+
+.header--title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header--title img {
+    height: 42px;
+    transition: var(--transition);
+}
+
+.header--title h2 {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.user--info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1.2rem;
+    background: rgba(74, 86, 226, 0.05);
+    border-radius: 50px;
+    transition: var(--transition);
+}
+
+.user--info:hover {
+    background: rgba(74, 86, 226, 0.1);
+}
+
+.user--info .txt {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.user--info i {
+    color: var(--primary);
+}
+
+/* Dashboard Title Section */
+.dashboard-title {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 15px 30px rgba(74, 86, 226, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-title::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+    animation: pulse 15s linear infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+}
+
+.dashboard-title h1 {
+    color: var(--text-light);
+    font-size: 1.5rem;
+    text-align: center;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Enhanced Fiscal Year Selector */
+.fiscal-year-selector {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: flex-end;
+    border: 1px solid rgba(74, 86, 226, 0.1);
+}
+
+.fiscal-year-selector select {
+    padding: 10px 16px;
+    border: 1px solid rgba(74, 86, 226, 0.2);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
+    background-color: white;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.fiscal-year-selector select:hover {
+    border-color: var(--primary);
+    box-shadow: 0 3px 8px rgba(74, 86, 226, 0.1);
+}
+
+.fiscal-year-selector select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74, 86, 226, 0.1);
+}
+
+.fiscal-year-selector label {
+    margin-right: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    align-self: center;
+}
+
+/* Enhanced Fiscal Year Card */
+.fiscal-year-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid rgba(74, 86, 226, 0.08);
+    transition: var(--transition);
+}
+
+.fiscal-year-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(74, 86, 226, 0.1);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(74, 86, 226, 0.08);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+}
+
+.card-header h3 {
+    color: var(--primary);
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.current-fiscal-year, .previous-fiscal-year {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.02);
+}
+
+.current-fiscal-year h4, .previous-fiscal-year h4 {
+    color: var(--text-primary);
+    font-size: 16px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+.current-fiscal-year h4::before {
+    content: '•';
+    display: inline-block;
+    color: var(--primary);
+    margin-right: 8px;
+    font-size: 24px;
+}
+
+.previous-fiscal-year h4::before {
+    content: '•';
+    display: inline-block;
+    color: var(--text-secondary);
+    margin-right: 8px;
+    font-size: 24px;
+}
+
+.budget-summary p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+}
+
+.budget-summary p:not(:last-child) {
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+}
+
+.alert {
+    background-color: rgba(255, 126, 95, 0.08);
+    border-left: 4px solid var(--accent);
+    color: #9a5f25;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Enhanced Summary Cards */
+.expense-details {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid rgba(74, 86, 226, 0.05);
+}
+
+.expense-details:hover {
+    box-shadow: 0 15px 35px rgba(74, 86, 226, 0.1);
+}
+
+.summary-title {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--text-light);
+    padding: 1.2rem 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+}
+
+.summary-title::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 100%);
+    transform: skewX(-20deg);
+}
+
+.summary-content {
+    padding: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: space-between;
+}
+
+.summary-item {
+    background: linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(246,248,253,0.5) 100%);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    min-width: 200px;
+    flex: 1;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+    transition: var(--transition);
+    border: 1px solid rgba(74, 86, 226, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.summary-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.summary-item:hover::before {
+    transform: scaleX(1);
+}
+
+.summary-item:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(74, 86, 226, 0.1);
+}
+
+.summary-item h3 {
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.summary-item .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Table Container Styles */
+.table-container {
+    overflow-x: auto;
+    border-radius: var(--border-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
+    transition: var(--transition);
+    border: 1px solid rgba(74, 86, 226, 0.05);
+}
+
+.table-container:hover {
+    box-shadow: 0 15px 35px rgba(74, 86, 226, 0.08);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--text-light);
+    padding: 1.2rem;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    position: relative;
+}
+
+.table th:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 25%;
+    height: 50%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.table td {
+    padding: 1.2rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tr:hover td {
+    background: rgba(74, 86, 226, 0.02);
+}
+
+/* Stats Box Enhancement */
+.stats-box {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.8rem;
+    margin-bottom: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    transition: var(--transition);
+    border: 1px solid rgba(74, 86, 226, 0.05);
+}
+
+.stats-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(74, 86, 226, 0.1);
+}
+
+/* Latest Expenses Section */
+.latest-expenses-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 2rem 0 1.2rem;
+    color: var(--text-primary);
+    position: relative;
+    padding-left: 1rem;
+}
+
+.latest-expenses-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 1.2rem;
+    width: 4px;
+    background: var(--primary);
+    border-radius: 2px;
+}
+
+.expense-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.expense-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.5rem;
+    transition: var(--transition);
+    border: 1px solid rgba(74, 86, 226, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.expense-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(74, 86, 226, 0.05) 0%, rgba(255, 255, 255, 0) 80%);
+    border-radius: 0 0 0 80px;
+}
+
+.expense-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(74, 86, 226, 0.1);
+}
+
+.expense-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+.expense-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.expense-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+}
+
+.status-approved {
+    background-color: rgba(52, 211, 153, 0.1);
+    color: var(--success);
+}
+
+.status-pending {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.status-rejected {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.expense-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.expense-detail p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.expense-detail span {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        padding: 1.5rem 0;
+    }
+    
+    .sidebar:hover {
+        width: 260px;
+    }
+    
+    .main--content {
+        margin-left: 0;
+        width: 100%;
+        padding: 1rem;
+    }
+    
+    .expense-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .summary-content {
+        flex-direction: column;
+    }
+    
+    .header--title h2 {
+        font-size: 1rem;
+    }
+    
+    .user--info {
+        display: none;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .expense-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+    </style>
+
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+</head>
+
+<body>
+
+
+
+    {% if request.user.is_authenticated %}
+    <div class="sidebar">
+        <div class="logo">
+            <!-- Logo can be added here -->
+        </div>
+        <ul class="menu">
+            <li class="active">
+                <a href="#">
+                    <i class='bx bxs-dashboard'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Amount Allocation</span>
+                </a>
+
+                
+                {% else %}
+                <a href="{% url 'entry_page' %}">
+                    <i class='bx bx-money-withdraw'></i>
+                    <span>Expenses Entry</span>
+                </a>
+                {% endif %}
+            </li>
+            {% endif %}
+            <li>
+                {% if user.is_staff %}
+                <a href="{% url 'admin_history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Allocation History</span>
+                </a>
+                {% else %}
+                <a href="{% url 'history' %}">
+                    <i class='bx bxs-wallet-alt'></i>
+                    <span>Expense History</span>
+                </a>
+                {% endif %}
+            </li>
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'branch_view' %}">
+                    <i class='bx bxs-user-voice'></i>
+                    <span>Branch Users</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            {% if user.is_staff %}
+            <li>
+                <a href="{% url 'BranchAccDt' %}">
+                    <i class='bx bxs-bank'></i>
+                    <span>Branch Account Details</span>
+                </a>
+            </li>
+            {% else %}
+            <li>
+                <a href="{% url 'AddAccDt' %}">
+                    <i class='bx bxs-bank'></i>
+                    <span>Add Account Details</span>
+                </a>
+            </li>
+            {% endif %}
+            {% endif %}
+            {% if user.is_staff %}
+            {% if user.username not in "vijaykumartr sureshm bharathachakravarthi somanna Shanmugavalli Fin " %}
+            <li>
+                <a href="{% url 'register' %}">
+                    <i class='bx bxs-user-plus'></i>
+                    <span>Add branch</span>
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a href="{% url 'DetailReport' %}">
+                    <i class='bx bx-line-chart'></i>
+                    <span>Detail Report</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'financialyear_approval_page' %}">
+                    <i class='bx bx-calendar-check'></i>  
+                <span>Financial Year Approval</span>
+                </a>
+            </li>
+            {% endif %}
+            <li class="logout">
+                <a href="{% url 'logout' %}">
+                    <i class='bx bx-log-out'></i>
+                    <span>Sign Out</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main--content">
+        <div class="header--wrapper">
+            <div class="header--title">
+                <img src="{% static 'Bootstrap/Image/varasakthi-logo-2.png' %}" alt="Logo">
+                <h2>Petty Cash Management System</h2>
+            </div>
+            <div class="user--info">
+                <p class="txt"><i class='bx bx-user'></i> {{ user.first_name }} ({{ user.username }})</p>
+            </div>
+        </div>
+
+        
+
+        <div class="dashboard-title">
+            <h1>Dashboard Overview</h1>
+        </div>
+
+        
+
+        {% if not user.is_staff %}
+        <div class="expense-details">
+            <div class="summary-title">Your Finance Summary</div>
+            <div class="summary-content">
+                <div class="summary-item">
+                    <h3>Allocated Amount</h3>
+                    {% if allocated_capital %}
+                    <div class="value">₹{{ allocated_capital }}</div>
+                    {% else %}
+                    <div class="value">₹0.00</div>
+                    <p>You have not been allocated any capital yet.</p>
+                    {% endif %}
+                </div>
+                <div class="summary-item">
+                    <h3>Utilized Amount</h3>
+                    <div class="value">₹{{ utilized_by_branch }}</div>
+                </div>
+                <div class="summary-item">
+                    <h3>Remaining Amount</h3>
+                    <div class="value" id="remainingAmount">₹{{ remaining_amount }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        
+
+        {% if not user.is_staff %}
+        {% if prev_year_data.remaining > 0 %}  
+<div class="alert alert-warning" style="margin-top: 10px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 4px;">  
+    <strong>Note:</strong> Your remaining budget from the previous fiscal year (₹{{ prev_year_data.remaining }}) has expired and cannot be used in the current fiscal year. Admin will allocate a new budget for this current fiscal year.  
+</div> 
+{% endif %}
+<div class="fiscal-year-card">
+    <div class="card-header">
+        <h3>Fiscal Year Information</h3>
+    </div>
+    <div class="card-body">
+        <div class="current-fiscal-year">
+            <h4>Current Fiscal Year: {{ financial_year }}</h4>
+            <div class="budget-summary">
+                <p>Allocated Budget: ₹{{ allocated_capital }}</p>
+                <p>Utilized Amount: ₹{{ utilized_by_branch }}</p>
+                <p>Remaining Budget: ₹{{ remaining_amount }}</p>
+            </div>
+        </div>
+
+        <div class="previous-fiscal-year">
+            <h4>Previous Fiscal Year: {{ prev_financial_year }}</h4>
+            <div class="budget-summary">
+                <p>Allocated Budget: ₹{{ prev_year_data.allocated }}</p>
+                <p>Utilized Amount: ₹{{ prev_year_data.utilized }}</p>
+                <p>Remaining Budget: ₹{{ prev_year_data.remaining }}</p>
+            </div>
+        </div>
+    </div>
+</div>   
+{% endif %}
+
+          
+         
+
+        
+        
+
+        {% if user.is_staff %}
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <button id="dashboard-btn" style="
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+                color: white;
+                border: none;
+                padding: 0.75rem 1.5rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: var(--transition);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                <i class='bx bxs-dashboard'></i> Dashboard
+            </button>
+            
+            <button id="report-btn" style="
+                background: linear-gradient(135deg, var(--success) 0%, #20c997 100%);
+                color: white;
+                border: none;
+                padding: 0.75rem 1.5rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: var(--transition);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                <i class='bx bx-receipt'></i> Account Statement Reports
+            </button>
+        </div>
+
+        <div id="dashboard-view">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="expense-details">
+                        <div class="summary-title">Branch Users Summary</div>
+                        <div class="col-md-4">
+                            <div class="stats-box">
+                                <div style="display: flex; align-items: center; gap: 2rem;">
+                                    <div style="background: linear-gradient(135deg, #5D001E 0%, #8C0029 100%); color: white; border-radius: 12px; padding: 1.2rem; box-shadow: 0 8px 20px rgba(93, 0, 30, 0.25); min-width: 180px;">
+                                        <div class="stats-title" style="color: rgba(255, 255, 255, 0.85); font-size: 0.9rem; margin-bottom: 0.5rem;">Total Amount</div>
+                                        <div class="stats-value" style="color: white; font-size: 1.8rem; font-weight: 700;">₹{{ total_capital_amount|default:"0" }}</div>
+                                    </div>
+                                    <div style="background: linear-gradient(135deg, #333333 0%, #555555 100%); color: white; border-radius: 12px; padding: 1.2rem; box-shadow: 0 8px 20px rgba(51, 51, 51, 0.25); min-width: 180px;">
+                                        <div class="stats-title" style="color: rgba(255, 255, 255, 0.85); font-size: 0.9rem; margin-bottom: 0.5rem;">Branch Count</div>
+                                        <div class="stats-value" style="color: white; font-size: 1.8rem; font-weight: 700;">{{ total_users }}</div>
+                                    </div>
+                                    <div class="fiscal-year-selector" style="margin-left: auto; font-size: 0.85rem;">
+                <form method="GET" id="fiscalYearForm">
+                    <label for="fiscal_year" style="margin-bottom: 0.5rem; display: block; font-weight: 600; color: #374151; letter-spacing: 0.03em; text-transform: uppercase; font-size: 0.8rem;">Select Fiscal Year:</label>
+                    <div class="select-wrapper" style="position: relative;">
+                        <select name="fiscal_year" id="fiscal_year" onchange="this.form.submit()" style="
+                            appearance: none;
+                            padding: 0.5rem 2rem 0.5rem 0.8rem;
+                            font-size: 0.85rem;
+                            border-radius: 6px;
+                            border: 2px solid #d1d5db;
+                            background-color: #f9fafb;
+                            color: #1f2937;
+                            font-weight: 500;
+                            cursor: pointer;
+                            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                            transition: all 0.2s ease;
+                            width: 100%;
+                            outline: none;
+                        ">
+                            {% for year in available_fiscal_years %}
+                                <option value="{{ year.fiscal_year }}"
+                                    {% if selected_fiscal_year == year.fiscal_year %}selected{% endif %}>
+                                    {{ year.fiscal_year }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div style="
+                            position: absolute;
+                            top: 50%;
+                            right: 0.8rem;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            color: #4b5563;
+                        ">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <style>
+                .fiscal-year-selector select:hover {
+                    border-color: #9ca3af;
+                    background-color: #ffffff;
+                }
+                
+                .fiscal-year-selector select:focus {
+                    border-color: #6366f1;
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+                    background-color: #ffffff;
+                }
+                
+                /* Add a subtle animation on page load */
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(-5px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                
+                .fiscal-year-selector {
+                    animation: fadeIn 0.3s ease-out forwards;
+                }
+            </style>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <div class="table-container">
+                            <table class="table" id="branch-table">
+                                <thead>
+                                    <tr>
+                                        <th>Branch</th>
+                                        <th>Allocated Amount</th>
+                                        <th>Utilized Amount</th>
+                                        <th>  
+                                            Remaining Amount  
+                                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">  
+                                              <label for="sort-remaining" style="font-size: 12px; font-weight: 500; margin: 0;">Sort:</label>  
+                                              <select id="sort-remaining" onchange="sortBranches(this.value)" style="padding: 2px 6px; font-size: 12px; border: 1px solid #ced4da; border-radius: 3px;">  
+                                                <option value="default">Default</option>  
+                                                <option value="low-to-high">Low to High</option>  
+                                                <option value="high-to-low">High to Low</option>  
+                                              </select>  
+                                              <button onclick="resetSort()" style="font-size: 12px; padding: 2px 8px; border: none; background-color: #555; color: #fff; border-radius: 3px; margin-left: 8px;">Reset</button>  
+                                            </div>  
+                                          </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for branch_summary_item in branch_summary %}
+                                    <tr data-remaining="{{ branch_summary_item.remaining_amount|floatformat:2 }}">
+                                        <td>{{ branch_summary_item.branch_username }}</td>
+                                        <td>₹{{ branch_summary_item.allocated_amount }}</td>
+                                        <td>₹{{ branch_summary_item.utilized_amount }}</td>
+                                        <td>₹{{ branch_summary_item.remaining_amount }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div> 
+            </div>
+        </div>
+
+        <div id="report-view" style="display: none;">
+            {% if user.is_staff %}
+            <div class="expense-details" style="margin-top: 2rem;">
+                <div class="summary-title">
+                    <i class='bx bx-receipt' style="margin-right: 0.5rem;"></i>
+                    Daily Account Statement Report
+                </div>
+                
+                <div class="summary-content" style="flex-direction: column; gap: 1.5rem;">
+                    
+                    <!-- Statement Filters -->
+                    <div style="background: rgba(255,255,255,0.5); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(74, 86, 226, 0.1);">
+                        <h4 style="color: var(--text-primary); margin-bottom: 1rem; font-weight: 600;">Generate Account Statement</h4>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                            
+                            <!-- Branch Selection -->
+                            <div>
+                                <label for="statement-branch" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-weight: 500; font-size: 0.9rem;">Select Branch:</label>
+                                <select id="statement-branch" style="width: 100%; padding: 0.75rem; border: 1px solid rgba(74, 86, 226, 0.2); border-radius: 8px; font-size: 0.9rem;">
+    <option value="">-- Branches --</option>
+    <option value="all">All Branches</option>  <!-- ADD THIS LINE -->
+    {% for branch in branch_summary %}
+    <option value="{{ branch.branch_username }}">{{ branch.branch_username }}</option>
+    {% endfor %}
+</select>
+                            </div>
+                            
+                            <!-- From Date -->
+                            <div>
+                                <label for="statement-from-date" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-weight: 500; font-size: 0.9rem;">From Date:</label>
+                                <input type="date" id="statement-from-date" style="width: 100%; padding: 0.75rem; border: 1px solid rgba(74, 86, 226, 0.2); border-radius: 8px; font-size: 0.9rem;" value="{{ selected_fiscal_year|slice:':4' }}-04-01">
+                            </div>
+                            
+                            <!-- To Date -->
+                            <div>
+                                <label for="statement-to-date" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-weight: 500; font-size: 0.9rem;">To Date:</label>
+                                <input type="date" id="statement-to-date" style="width: 100%; padding: 0.75rem; border: 1px solid rgba(74, 86, 226, 0.2); border-radius: 8px; font-size: 0.9rem;" value="">
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button onclick="previewStatement()" style="
+                                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+                                color: white;
+                                border: none;
+                                padding: 0.75rem 1.5rem;
+                                border-radius: 8px;
+                                cursor: pointer;
+                                font-weight: 600;
+                                transition: var(--transition);
+                                display: flex;
+                                align-items: center;
+                                gap: 0.5rem;
+                            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <i class='bx bx-search'></i> Preview
+                            </button>
+                            
+                            <button onclick="downloadStatement()" style="
+                                background: linear-gradient(135deg, var(--success) 0%, #20c997 100%);
+                                color: white;
+                                border: none;
+                                padding: 0.75rem 1.5rem;
+                                border-radius: 8px;
+                                cursor: pointer;
+                                font-weight: 600;
+                                transition: var(--transition);
+                                display: flex;
+                                align-items: center;
+                                gap: 0.5rem;
+                            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <i class='bx bx-download'></i> Download Excel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Statement Preview Table (Hidden by default) -->
+                    <div id="statement-preview" style="display: none;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 1rem; font-weight: 600;">Statement Preview</h4>
+                        <div class="table-container">
+                            <table class="table" id="statement-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Opening Balance</th>
+                                        <th>Debit Amount</th>
+                                        <th>Credit Amount</th>
+                                        <th>Closing Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statement-tbody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Summary Section -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+                            <div style="background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0.05) 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--success);">
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Total Opening Balance</p>
+                                <p style="color: var(--success); font-size: 1.4rem; font-weight: 700; margin: 0.5rem 0 0 0;" id="summary-opening">₹0.00</p>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, rgba(255, 126, 95, 0.1) 0%, rgba(255, 126, 95, 0.05) 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--accent);">
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Total Debit (Allocated)</p>
+                                <p style="color: var(--accent); font-size: 1.4rem; font-weight: 700; margin: 0.5rem 0 0 0;" id="summary-debit">₹0.00</p>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--warning);">
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Total Credit (Used)</p>
+                                <p style="color: var(--warning); font-size: 1.4rem; font-weight: 700; margin: 0.5rem 0 0 0;" id="summary-credit">₹0.00</p>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, rgba(74, 86, 226, 0.1) 0%, rgba(74, 86, 226, 0.05) 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Total Closing Balance</p>
+                                <p style="color: var(--primary); font-size: 1.4rem; font-weight: 700; margin: 0.5rem 0 0 0;" id="summary-closing">₹0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+
+        {% endif %}
+
+        {% if not user.is_staff %}
+        <h2 class="latest-expenses-title">Latest Expenses</h2>
+        <div class="expense-cards">
+            {% for expense in latest_expenses|slice:":8" %}
+            <div class="expense-card">
+                <div class="expense-header">
+                    <div class="expense-amount">₹{{ expense.amount }}</div>
+                    {% if expense.is_rejected %}
+                    <div class="expense-status status-rejected">
+                        <i class="bi bi-x-circle"></i> Rejected
+                    </div>
+                    {% elif expense.ticket_amount > 0 %}
+                    <div class="expense-status status-approved">
+                        <i class="bi bi-check-circle"></i> Approved
+                    </div>
+                    {% else %}
+                    <div class="expense-status status-pending">
+                        <i class="bi bi-clock"></i> Pending
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="expense-detail">
+                    <p>User: <span>{{ expense.description }}</span></p>
+                    <p>Category: <span>{{ expense.category }}</span></p>
+                    <p>Date: <span>{{ expense.created_at|date:"d-m-Y h:iA" }}</span></p>
+                    {% if expense.ticket_amount > 0 %}
+                    <p>Approved Amount: <span>₹{{ expense.ticket_amount }}</span></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+
+let originalRows = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+        // Save the original table structure once the page loads
+        const table = document.getElementById('branch-table');
+        const tbody = table.querySelector('tbody');
+        originalRows = Array.from(tbody.querySelectorAll('tr'));
+    });
+    
+    function sortBranches(sortOrder) {
+        const table = document.getElementById('branch-table');
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        
+        // Clear the table
+        while (tbody.firstChild) {
+            tbody.removeChild(tbody.firstChild);
+        }
+        
+        if (sortOrder === 'default') {
+            // Restore original order
+            originalRows.forEach(row => {
+                tbody.appendChild(row.cloneNode(true));
+            });
+            return;
+        }
+        
+        // Sort the rows based on the remaining amount
+        rows.sort((a, b) => {
+            const aValue = parseFloat(a.getAttribute('data-remaining').replace('₹', '').replace(/,/g, ''));
+            const bValue = parseFloat(b.getAttribute('data-remaining').replace('₹', '').replace(/,/g, ''));
+            
+            if (sortOrder === 'low-to-high') {
+                return aValue - bValue;
+            } else {
+                return bValue - aValue;
+            }
+        });
+        
+        // Add the sorted rows back to the table
+        rows.forEach(row => {
+            tbody.appendChild(row);
+        });
+    }
+    function previewStatement() {
+    const branch = document.getElementById('statement-branch').value;
+    const fromDate = document.getElementById('statement-from-date').value;
+    const toDate = document.getElementById('statement-to-date').value;
+    
+    if (!branch) {
+        alert('Please select a branch');
+        return;
+    }
+    
+    if (!fromDate || !toDate) {
+        alert('Please select both from and to dates');
+        return;
+    }
+    
+    // MODIFY THIS PART - Show warning for "All" in preview
+    if (branch === 'all') {
+        alert('Preview is not available for "All Branches". Please use the Download option directly.');
+        return;
+    }
+    
+    // Rest of the function remains the same...
+    fetch(`/api/account-statement/?branch=${branch}&from_date=${fromDate}&to_date=${toDate}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayStatementPreview(data);
+            } else {
+                alert(data.error || 'Error loading statement');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading statement');
+        });
+}
+
+function displayStatementPreview(data) {
+    const tbody = document.getElementById('statement-tbody');
+    tbody.innerHTML = '';
+    
+    // Add rows
+    data.statement.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${row.date}</td>
+            <td style="text-align: right;">${parseFloat(row.opening_balance).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            <td style="text-align: right;">${parseFloat(row.debit_amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            <td style="text-align: right;">${parseFloat(row.credit_amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            <td style="text-align: right; font-weight: 600;">${parseFloat(row.closing_balance).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    // Update summary - removed ₹ symbol
+    document.getElementById('summary-opening').textContent = parseFloat(data.summary.total_opening_balance).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summary-debit').textContent = parseFloat(data.summary.total_debit_amount).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summary-credit').textContent = parseFloat(data.summary.total_credit_amount).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('summary-closing').textContent = parseFloat(data.summary.total_closing_balance).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    
+    // Show preview
+    document.getElementById('statement-preview').style.display = 'block';
+}
+
+function downloadStatement() {
+    const branch = document.getElementById('statement-branch').value;
+    const fromDate = document.getElementById('statement-from-date').value;
+    const toDate = document.getElementById('statement-to-date').value;
+    
+    if (!branch) {
+        alert('Please select a branch');
+        return;
+    }
+    
+    if (!fromDate || !toDate) {
+        alert('Please select both from and to dates');
+        return;
+    }
+    
+    // Trigger download
+    window.location.href = `/download_account_statement/?branch=${branch}&from_date=${fromDate}&to_date=${toDate}`;
+}
+
+// Set default to-date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('statement-to-date').value = today;
+});
+    
+    function resetSort() {
+        document.getElementById('sort-remaining').value = 'default';
+        sortBranches('default');
+    }
+
+        // Add smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add hover effects to cards
+        const cards = document.querySelectorAll('.expense-card, .summary-item');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-5px)';
+                card.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.15)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+            });
+        });
+
+        // Sidebar hover enhancement
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main--content');
+
+        sidebar.addEventListener('mouseenter', () => {
+            mainContent.style.marginLeft = '260px';
+            mainContent.style.width = 'calc(100% - 260px)';
+        });
+
+        sidebar.addEventListener('mouseleave', () => {
+            mainContent.style.marginLeft = '80px';
+            mainContent.style.width = 'calc(100% - 80px)';
+        });
+
+        // Toggle between dashboard and report views
+        const dashboardBtn = document.getElementById('dashboard-btn');
+        const reportBtn = document.getElementById('report-btn');
+        const dashboardView = document.getElementById('dashboard-view');
+        const reportView = document.getElementById('report-view');
+
+        if (dashboardBtn && reportBtn && dashboardView && reportView) {
+            dashboardBtn.addEventListener('click', () => {
+                dashboardView.style.display = 'block';
+                reportView.style.display = 'none';
+            });
+
+            reportBtn.addEventListener('click', () => {
+                dashboardView.style.display = 'none';
+                reportView.style.display = 'block';
+            });
+        }
+    </script>
+    {% endif %}
+    <script>
+        // Function to get CSRF token from cookies
+        function getCookie(name) {
+            var cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    // Check if this cookie string begins with the name we want
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Add this code inside the success block of submitTicketAmount function in branch.html
+        fetch('/update_remaining_amount/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                branch_username: '{{ user.username }}',
+                deducted_amount: ticketAmount,  // Assuming ticketAmount is defined in branch.html
+            }),
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Remaining Amount Response:', data);
+                if (data.success) {
+                    // Update the remaining amount on the page
+                    document.getElementById('remainingAmount').textContent = data.remaining_amount;
+                } else {
+                    console.error('Failed to update remaining amount:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+            });
+
+
+        function logout() {
+            window.history.replaceState({}, document.title, "/");
+            window.location.href = "/";
+        }
+        function submitStatus(expenseId, username) {
+            // Retrieve the input value
+            var statusInput = document.getElementById('statusInput' + expenseId);
+            var statusValue = statusInput.value;
+
+            // Send a request to update the status and remaining amount
+            fetch('/update_status/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'expense_id=' + encodeURIComponent(expenseId) + '&status=' + encodeURIComponent(statusValue),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update the status cell in the table
+                        var statusCell = document.getElementById('statusInput' + expenseId);
+                        statusCell.textContent = statusValue;
+
+                        // Update the remaining amount for the user
+                        var remainingAmountCell = document.getElementById('remainingAmountCell' + username);
+                        remainingAmountCell.textContent = data.remaining_amount;
+                    } else {
+                        console.error('Error:', data.error || 'Failed to update status.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+
+                document.addEventListener('DOMContentLoaded', function() {
+        // Get the fiscal year dropdown
+        const fiscalYearDropdown = document.getElementById('fiscal_year');
+        
+        // Store the original value
+        const originalValue = fiscalYearDropdown.value;
+        
+        // Add change event listener
+        fiscalYearDropdown.addEventListener('change', function() {
+            // Store the new value in localStorage before form submission
+            localStorage.setItem('selectedFiscalYear', this.value);
+            
+            // Submit the form
+            document.getElementById('fiscalYearForm').submit();
+        });
+        
+        // Check if there's a stored value in localStorage
+        const storedValue = localStorage.getItem('selectedFiscalYear');
+        if (storedValue) {
+            // Set the dropdown to the stored value
+            fiscalYearDropdown.value = storedValue;
+            
+            // If the value has changed from the original, submit the form
+            if (storedValue !== originalValue) {
+                document.getElementById('fiscalYearForm').submit();
+            }
+        }
+    });
+        }
+    </script>
+</body>
+</html>
